@@ -10,7 +10,7 @@ import { NoteForm } from './NoteForm'
 import { ShareControls } from './ShareControls'
 import { cardClass, dangerButton, secondaryButton } from './ui'
 
-export function NoteCard({ note }: { note: Note }) {
+export function NoteCard({ note, variant = 'card' }: { note: Note; variant?: 'card' | 'row' }) {
   const queryClient = useQueryClient()
   const { features } = useAppConfig()
   const [editing, setEditing] = useState(false)
@@ -18,6 +18,11 @@ export function NoteCard({ note }: { note: Note }) {
   const [deleteError, setDeleteError] = useState<string>()
 
   const body = typeof note.content.body === 'string' ? note.content.body : ''
+
+  const rootClass =
+    variant === 'row'
+      ? 'rounded-xl border border-gray-700 bg-gray-800 p-4 shadow-lg transition hover:border-blue-500'
+      : `${cardClass} transition hover:border-blue-500`
 
   const save = useMutation({
     // Keep unknown content keys; only the text body is edited by this UI.
@@ -54,9 +59,19 @@ export function NoteCard({ note }: { note: Note }) {
   }
 
   return (
-    <article className={`${cardClass} transition hover:border-blue-500`}>
-      <h3 className="mb-2 break-words text-xl font-bold text-white">{note.title}</h3>
-      {body && <p className="whitespace-pre-wrap break-words text-gray-200">{body}</p>}
+    <article className={rootClass}>
+      <h3 className={`mb-2 break-words font-bold text-white ${variant === 'row' ? 'text-lg' : 'text-xl'}`}>{note.title}</h3>
+      {body && (
+        <p
+          className={
+            variant === 'row'
+              ? 'line-clamp-2 whitespace-pre-wrap break-words text-sm text-gray-300'
+              : 'whitespace-pre-wrap break-words text-gray-200'
+          }
+        >
+          {body}
+        </p>
+      )}
       <p className="mt-4 text-xs text-gray-400">
         Updated {new Date(note.updated_at).toLocaleString()}
       </p>

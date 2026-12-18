@@ -48,6 +48,8 @@ describe('NotesPage', () => {
     })
     renderApp('/')
     await screen.findByText(/No notes yet/)
+    expect(screen.queryByRole('form', { name: 'Create a note' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Create note' }))
     const form = screen.getByRole('form', { name: 'Create a note' })
     await user.type(within(form).getByLabelText('Title'), 'Ideas')
     await user.type(within(form).getByLabelText('Note'), 'build things')
@@ -56,13 +58,28 @@ describe('NotesPage', () => {
     expect(await screen.findByRole('heading', { name: 'Ideas' })).toBeInTheDocument()
     expect(api.callsTo('POST /api/notes')[0].body).toEqual({ title: 'Ideas', content: { body: 'build things' } })
     expect(api.callsTo('GET /api/notes').length).toBeGreaterThanOrEqual(2)
-    expect(within(form).getByLabelText('Title')).toHaveValue('')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('cancels the create dialog without saving', async () => {
+    const user = userEvent.setup()
+    const api = mockApi({ ...baseHandlers({ authenticated: true }), 'GET /api/notes': { body: [] } })
+    renderApp('/')
+    await screen.findByText(/No notes yet/)
+    await user.click(screen.getByRole('button', { name: 'Create note' }))
+    expect(screen.getByRole('dialog', { name: 'Create a note' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Create a note' })).not.toBeInTheDocument()
+    expect(api.callsTo('POST /api/notes')).toHaveLength(0)
   })
 
   it('requires a title', async () => {
     const user = userEvent.setup()
     const api = mockApi({ ...baseHandlers({ authenticated: true }), 'GET /api/notes': { body: [] } })
     renderApp('/')
+    await user.click(await screen.findByRole('button', { name: 'Create note' }))
     await user.click(await screen.findByRole('button', { name: 'Save note' }))
     expect(await screen.findByText('Title is required.')).toBeInTheDocument()
     expect(api.callsTo('POST /api/notes')).toHaveLength(0)

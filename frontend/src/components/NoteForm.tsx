@@ -13,8 +13,6 @@ interface NoteFormProps {
   busyLabel: string
   onSubmit: (title: string, body: string) => Promise<void>
   onCancel?: () => void
-  /** Clear the inputs after a successful submit (create form). */
-  resetOnSuccess?: boolean
 }
 
 export function NoteForm({
@@ -25,7 +23,6 @@ export function NoteForm({
   busyLabel,
   onSubmit,
   onCancel,
-  resetOnSuccess,
 }: NoteFormProps) {
   const [title, setTitle] = useState(initialTitle)
   const [body, setBody] = useState(initialBody)
@@ -49,10 +46,6 @@ export function NoteForm({
     setBusy(true)
     try {
       await onSubmit(trimmed, body)
-      if (resetOnSuccess) {
-        setTitle('')
-        setBody('')
-      }
     } catch (err) {
       if (isApiError(err) && err.fields.title) setTitleError(err.fields.title)
       else setFormError(describeError(err, 'The note could not be saved.'))

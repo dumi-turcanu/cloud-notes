@@ -18,10 +18,10 @@ export function Layout() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-gray-700 pb-4">
         <div>
-          <p className="text-3xl font-bold text-blue-400">Cloud Notes</p>
+          <p className="bg-gradient-to-r from-blue-300 to-blue-500 bg-clip-text text-3xl font-bold text-transparent">Cloud Notes</p>
           <p className="text-sm text-gray-400">Signed in as {user?.display_name ?? user?.email}</p>
         </div>
         <nav aria-label="Main" className="flex items-center gap-2">
