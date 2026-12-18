@@ -15,9 +15,9 @@ const SORT_KEY = 'notes:sort'
 export function loadViewMode(): ViewMode {
   try {
     const v = window.localStorage.getItem(VIEW_KEY)
-    return v === 'list' || v === 'masonry' || v === 'grid' ? v : 'grid'
+    return v === 'list' || v === 'masonry' || v === 'grid' ? v : 'list'
   } catch {
-    return 'grid'
+    return 'list'
   }
 }
 

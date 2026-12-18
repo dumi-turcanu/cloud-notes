@@ -5,18 +5,19 @@ import { baseHandlers, makeNote, mockApi } from '../test/mockApi'
 import { renderApp } from '../test/renderApp'
 
 describe('NotesPage view modes', () => {
-  it('switches between grid, list and masonry', async () => {
+  it('switches between list, grid and masonry', async () => {
     mockApi({ ...baseHandlers({ authenticated: true }), 'GET /api/notes': { body: [makeNote()] } })
     renderApp('/')
     await screen.findByText('Groceries')
-    const grid = screen.getByRole('button', { name: 'Grid' })
     const list = screen.getByRole('button', { name: 'List' })
+    const grid = screen.getByRole('button', { name: 'Grid' })
     const masonry = screen.getByRole('button', { name: 'Masonry' })
-    expect(grid).toHaveAttribute('aria-pressed', 'true')
-
-    await userEvent.click(list)
     expect(list).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('list')).toHaveAttribute('data-view', 'list')
+
+    await userEvent.click(grid)
+    expect(grid).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('list')).toHaveAttribute('data-view', 'grid')
 
     await userEvent.click(masonry)
     expect(masonry).toHaveAttribute('aria-pressed', 'true')
@@ -27,8 +28,8 @@ describe('NotesPage view modes', () => {
     mockApi({ ...baseHandlers({ authenticated: true }), 'GET /api/notes': { body: [makeNote()] } })
     renderApp('/')
     await screen.findByText('Groceries')
-    await userEvent.click(screen.getByRole('button', { name: 'List' }))
-    expect(window.localStorage.getItem('notes:view')).toBe('list')
+    await userEvent.click(screen.getByRole('button', { name: 'Grid' }))
+    expect(window.localStorage.getItem('notes:view')).toBe('grid')
   })
 
   it('sorts by title A-Z', async () => {

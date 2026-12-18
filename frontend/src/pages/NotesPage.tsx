@@ -3,10 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createNote, listNotes } from '../api/notes'
 import type { Note } from '../api/types'
 import { ErrorBanner } from '../components/ErrorBanner'
+import { Modal } from '../components/Modal'
 import { NoteCard } from '../components/NoteCard'
 import { NoteForm } from '../components/NoteForm'
 import { ViewToggle } from '../components/ViewToggle'
-import { cardClass, inputClass } from '../components/ui'
+import { inputClass, primaryButton } from '../components/ui'
 import { describeError } from '../lib/errors'
 import { notesKey } from '../lib/queryClient'
 import {
@@ -29,6 +30,7 @@ export function NotesPage() {
   const [view, setView] = useState<ViewMode>(loadViewMode)
   const [sort, setSort] = useState<SortKey>(loadSort)
   const [query, setQuery] = useState('')
+  const [creating, setCreating] = useState(false)
 
   const create = useMutation({
     mutationFn: ({ title, body }: { title: string; body: string }) =>
@@ -63,18 +65,6 @@ export function NotesPage() {
 
   return (
     <>
-      <section className={`${cardClass} mb-8`}>
-        <NoteForm
-          heading="Create a note"
-          submitLabel="Save note"
-          busyLabel="Saving…"
-          resetOnSuccess
-          onSubmit={async (title, body) => {
-            await create.mutateAsync({ title, body })
-          }}
-        />
-      </section>
-
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-2xl font-bold text-white">
           Your notes{' '}
@@ -87,7 +77,7 @@ export function NotesPage() {
         <ViewToggle value={view} onChange={onViewChange} />
       </div>
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-stretch">
         <input
           type="search"
           aria-label="Search notes"
@@ -111,6 +101,13 @@ export function NotesPage() {
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className={`${primaryButton} shrink-0 whitespace-nowrap sm:ml-auto`}
+        >
+          Create note
+        </button>
       </div>
 
       {notes.isError && <ErrorBanner message={describeError(notes.error, 'Notes could not be loaded.')} />}
@@ -120,7 +117,7 @@ export function NotesPage() {
         </p>
       )}
       {notes.data && notes.data.length === 0 && (
-        <p className="italic text-gray-400">No notes yet. Create your first note above.</p>
+        <p className="italic text-gray-400">No notes yet. Click “Create note” to write your first one.</p>
       )}
       {notes.data && notes.data.length > 0 && visible.length === 0 && (
         <p className="italic text-gray-400">No notes match "{query.trim()}".</p>
@@ -133,6 +130,21 @@ export function NotesPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {creating && (
+        <Modal label="Create a note" onClose={() => setCreating(false)}>
+          <NoteForm
+            heading="Create a note"
+            submitLabel="Save note"
+            busyLabel="Saving…"
+            onCancel={() => setCreating(false)}
+            onSubmit={async (title, body) => {
+              await create.mutateAsync({ title, body })
+              setCreating(false)
+            }}
+          />
+        </Modal>
       )}
     </>
   )

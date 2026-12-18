@@ -1,8 +1,8 @@
 import type { ViewMode } from '../lib/viewMode'
 
 const MODES: Array<{ id: ViewMode; label: string }> = [
-  { id: 'grid', label: 'Grid' },
   { id: 'list', label: 'List' },
+  { id: 'grid', label: 'Grid' },
   { id: 'masonry', label: 'Masonry' },
 ]
 
